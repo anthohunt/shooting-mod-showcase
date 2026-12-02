@@ -1,43 +1,47 @@
 **English** · [Français](README.fr.md)
 
-**Anthony Hunt** · [Project page on ingevision.cloud](https://ingevision.cloud/?lang=en&p=mod-tournage) · [LinkedIn](https://www.linkedin.com/in/anthony-hunt-3948a9196) · [GitHub profile](https://github.com/anthohunt)
+# mod tournage
 
-> Showcase repository: the code and data of this project are private; this README describes it.
+**A Claude Code mod that turns a scenario into a narrated demo video, filmed on the real app or animated, and reviewed on a shared editing table.**
 
-# Demo video mod
+![The online editing table in use: an animated explainer, clips of a VR game, a timestamped comment and a comment on the script](docs/demo.webp)
 
-A module for a command-line coding assistant that produces demo videos narrated by a synthetic voice, either filmed on the real application or animated.
+<details><summary>French version</summary>
 
-## The problem
+![La table de montage en ligne en usage : une vidéo animée, des clips d'un jeu VR, un commentaire horodaté et un commentaire sur le script](docs/demo.fr.webp)
 
-A demo video means writing a text, recording it, filming the application at the right pace, then editing it all together. Everything has to be redone for each version of the software. The mod hands these tasks to agents and keeps the author in charge: they approve the script, watch the video and correct it. It is used for software demos and project presentations.
+</details>
 
-## How it works
+*The online editing table in use; French interface, English captions.*
 
-- **Script**: the agent looks at the application and writes the script sequence by sequence. A title ending in "· filmed" is shot on the application; the other sequences are animated.
-- **Filming**: one sequence per agent. Filmed sequence: the agent rehearses, then films the application (web or VR headset) at the pace of the voice. Animated sequence: an animated SVG infographic, rendered frame by frame.
-- **Voice**: the whole narration of a sequence is read in a single take. Pauses start from punctuation (about 1 s between two sentences, 0.35 s on a comma) and grow longer when the picture needs time, up to 3.5 s; beyond that, an alert.
-- **Check**: each clip, then the assembled video, goes through an audit (jumps, frozen shots, empty frames, silences) before being shown.
-- **Editing table**: the clips end to end, the script scrolling along with the spoken word highlighted, timestamped comments. A correction sends the sequence back to filming.
+## Using it
 
-## What is built
+- **Scenario.** `/tournage <demo>` opens the project and Claude writes the scenario, sequence by sequence. A title ending in "· filmée" (filmed) is shot on the app; the others are animated.
+- **Voice first.** Each sequence is read in a single edge-tts take, which sets the pace of the pictures. Pauses come from punctuation and from what the picture needs; a pause longer than 3.5 s is not applied, you get an alert.
+- **One agent per sequence.** It films the app (web in Chrome, or a VR headset) or renders an SVG and GSAP animation frame by frame.
+- **Audit.** Each clip, then the assembled video, is checked for jumps, frozen shots, empty frames and silences before you see it.
+- **Editing table.** Clips end to end, the script scrolling alongside. A comment marked "to do" sends only that sequence back to its agent. Versions V1, V2… keep their script and comments.
+- **Online review.** One address per demo. Reviewers give a name, no account; their comments come back into the local table.
 
-- In service, in two steps: script, then filming.
-- Online editing table: each demo has its own address, reviewers comment under their name, without an account (30 comments per 10-minute window, 2,000 characters each).
-- Frozen versions (V1, V2…): each version keeps its script and its comments.
-- Style of animated sequences: a style guide drawn from the analysis of 20 explainer videos, with 16 checkable rules; each sequence is critiqued by a fresh agent.
-- Parallel rendering across several browsers: 951 frames per minute with 12 browsers, flat beyond that, on a 32-thread laptop.
-- Videos produced: a 16-sequence demo (7 min 16) and the presentation "Le mode La boucle" (15 min 52). The videos on this site are made with this mod.
+## Architecture
 
-## What is public
+![mod tournage architecture: you approve the scenario; the lead session gives one agent per sequence; the voice sets the pace, the agent films or animates, the audit approves the clip for the editing table; the table is published online on a VPS, reviewers comment there and the comments are brought back](docs/architecture.svg)
 
-The editing table of an English video is visible: <https://montage.ingevision.cloud/la-boucle-en/>. The mod's code stays in a private repository.
+<details><summary>French version</summary>
 
-## Tech stack
+![Architecture du mod tournage : vous validez le scénario ; la session chef confie une séquence par agent ; la voix donne le rythme, l'agent filme ou anime, l'audit valide le clip pour la table de montage ; la table est mise en ligne sur un VPS, les relecteurs y commentent et les commentaires sont rapatriés](docs/architecture.fr.svg)
 
-- Python 3 (tools, online editing table server in a Docker container)
-- Node.js (frame-by-frame rendering and voice generation)
-- edge-tts (synthetic voice)
-- ffmpeg and ffprobe
-- Google Chrome (rehearsing and filming web demos)
-- SVG and GSAP (animations)
+</details>
+
+## Status
+
+- **Since October 2026.** Built while making a 16-sequence demo of SuMo, a supply-chain game on the web and in VR (7 min 16, private table).
+- **Videos.** A presentation of [La Boucle](https://github.com/anthohunt/la-boucle-module), the author's method for handing one step of a process to a small model: ·.
+- **Public tables.** [La Boucle, 4-minute English version](https://montage.ingevision.cloud/la-boucle-en/) · [SuMo 2.0, VR redesign (4 clips)](https://montage.ingevision.cloud/sumo2-0/)
+- **Where it runs.** Claude Code on the author's laptop (600-frame benchmark: 951 frames per minute with 12 browsers, flat beyond). The online table is a dependency-free Python server on a VPS.
+- **Stack.** Python 3, Node.js, Playwright, Chrome, edge-tts, ffmpeg, SVG and GSAP.
+- **Code.** Private.
+
+---
+
+**Anthony Hunt** · [ingevision.cloud](https://ingevision.cloud/?lang=en&p=mod-tournage) · [LinkedIn](https://www.linkedin.com/in/anthony-hunt-3948a9196) · [GitHub](https://github.com/anthohunt)
