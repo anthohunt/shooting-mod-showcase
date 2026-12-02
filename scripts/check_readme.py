@@ -126,8 +126,11 @@ def check_online(root: Path = ROOT, timeout: float = 20.0) -> list[str]:
             except Exception as exc:  # network failure
                 errors.append(f"{url}: {exc.__class__.__name__}: {exc}")
                 continue
-            # LinkedIn answers 999 to automated clients; it is not a dead link.
-            if status >= 400 and not (status == 999 and "linkedin.com" in url):
+            # LinkedIn answers 999 or 429 to automated clients; it is not a dead link.
+            if "linkedin.com" in url and status in (429, 999):
+                print(f"WARN {url}: HTTP {status} (LinkedIn blocks automated clients)")
+                continue
+            if status >= 400:
                 errors.append(f"{url}: HTTP {status}")
     return errors
 
