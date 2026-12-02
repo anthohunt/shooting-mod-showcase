@@ -33,8 +33,8 @@ def test_existing_relative_image_passes(tmp_path):
     assert check_readme.check_files(root) == []
 
 
-def test_private_data_is_reported(tmp_path):
-    root = write(tmp_path, "contact: someone@example.com\n", "path /home/someone/x and 192.168.1.10\n")
+def test_private_data_in_readmes_is_reported(tmp_path):
+    root = write(tmp_path, "contact: someone@private-domain.fr\n", "path /home/someone/x and 192.168.1.10\n")
     errors = check_readme.check_files(root)
     assert any("e-mail" in e for e in errors)
     assert any("local path" in e for e in errors)
@@ -44,3 +44,22 @@ def test_private_data_is_reported(tmp_path):
 def test_external_links_are_not_checked_offline(tmp_path):
     root = write(tmp_path, "[site](https://example.invalid/)\n", "<https://example.invalid/>\n")
     assert check_readme.check_files(root) == []
+
+
+def test_private_data_in_other_files_is_reported(tmp_path):
+    root = write(tmp_path, "", "")
+    (tmp_path / "settings.json").write_text('{"email": "someone@private-domain.fr"}', encoding="utf-8")
+    assert any("settings.json" in e and "e-mail" in e for e in check_readme.check_files(root))
+
+
+def test_sample_addresses_are_allowed(tmp_path):
+    root = write(tmp_path, "", "")
+    (tmp_path / "notes.md").write_text("x@example.com 1+a@users.noreply.github.com", encoding="utf-8")
+    assert check_readme.check_files(root) == []
+
+
+def test_image_in_only_one_readme_is_reported(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "a.png").write_bytes(b"x")
+    root = write(tmp_path, "![a](docs/a.png)\n", "no image\n")
+    assert any("only one README" in e for e in check_readme.check_files(root))
