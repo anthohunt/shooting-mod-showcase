@@ -1,43 +1,73 @@
 **English** · [Français](README.fr.md)
 
-**Anthony Hunt** · [Project page on ingevision.cloud](https://ingevision.cloud/?lang=en&p=mod-tournage) · [LinkedIn](https://www.linkedin.com/in/anthony-hunt-3948a9196) · [GitHub profile](https://github.com/anthohunt)
+# mod tournage
 
-> Showcase repository: the code and data of this project are private; this README describes it.
+**An extension for Claude Code that turns a script into a narrated demo video, filmed on the real application or animated, then reviewed on a shared online page.**
 
-# Demo video mod
+[![checks](https://github.com/anthohunt/shooting-mod-showcase/actions/workflows/checks.yml/badge.svg)](https://github.com/anthohunt/shooting-mod-showcase/actions/workflows/checks.yml) · **[▶ Live review page](https://montage.ingevision.cloud/la-boucle-en/)**: a 4-minute English video, its script and reviewers' comments.
 
-A module for a command-line coding assistant that produces demo videos narrated by a synthetic voice, either filmed on the real application or animated.
+> Showcase repository: the code of the extension is private. This README describes it; the captures below are taken from the tool in use.
 
-## The problem
+![The online editing table in use: an animated explainer, clips of a VR game, a timestamped comment and a comment on the script](docs/demo.webp)
 
-A demo video means writing a text, recording it, filming the application at the right pace, then editing it all together. Everything has to be redone for each version of the software. The mod hands these tasks to agents and keeps the author in charge: they approve the script, watch the video and correct it. It is used for software demos and project presentations.
+<details><summary>French version</summary>
 
-## How it works
+![La table de montage en ligne en usage : une vidéo animée, des clips d'un jeu VR, un commentaire horodaté et un commentaire sur le script](docs/demo.fr.webp)
 
-- **Script**: the agent looks at the application and writes the script sequence by sequence. A title ending in "· filmed" is shot on the application; the other sequences are animated.
-- **Filming**: one sequence per agent. Filmed sequence: the agent rehearses, then films the application (web or VR headset) at the pace of the voice. Animated sequence: an animated SVG infographic, rendered frame by frame.
-- **Voice**: the whole narration of a sequence is read in a single take. Pauses start from punctuation (about 1 s between two sentences, 0.35 s on a comma) and grow longer when the picture needs time, up to 3.5 s; beyond that, an alert.
-- **Check**: each clip, then the assembled video, goes through an audit (jumps, frozen shots, empty frames, silences) before being shown.
-- **Editing table**: the clips end to end, the script scrolling along with the spoken word highlighted, timestamped comments. A correction sends the sequence back to filming.
+</details>
 
-## What is built
+*The online editing table in use; French interface, English captions.*
 
-- In service, in two steps: script, then filming.
-- Online editing table: each demo has its own address, reviewers comment under their name, without an account (30 comments per 10-minute window, 2,000 characters each).
-- Frozen versions (V1, V2…): each version keeps its script and its comments.
-- Style of animated sequences: a style guide drawn from the analysis of 20 explainer videos, with 16 checkable rules; each sequence is critiqued by a fresh agent.
-- Parallel rendering across several browsers: 951 frames per minute with 12 browsers, flat beyond that, on a 32-thread laptop.
-- Videos produced: a 16-sequence demo (7 min 16) and the presentation "Le mode La boucle" (15 min 52). The videos on this site are made with this mod.
+"Mod" here means a set of Claude Code commands, skills and agents. "Editing table" is the tool's review page: the clips end to end, the script alongside, and comments.
 
-## What is public
+## Why
 
-The editing table of an English video is visible: <https://montage.ingevision.cloud/la-boucle-en/>. The mod's code stays in a private repository.
+A demo video means writing a text, recording it, filming the application at the right pace, then editing it together, and doing it again for each version of the software. The extension hands these steps to agents. The author keeps the decisions: they approve the script, watch the video and comment on it.
 
-## Tech stack
+## How it is used
 
-- Python 3 (tools, online editing table server in a Docker container)
-- Node.js (frame-by-frame rendering and voice generation)
-- edge-tts (synthetic voice)
-- ffmpeg and ffprobe
-- Google Chrome (rehearsing and filming web demos)
-- SVG and GSAP (animations)
+- **Script.** `/tournage <demo>` opens the project and Claude writes the script, sequence by sequence. A title ending in "· filmée" (filmed) is shot on the application; the others are animated.
+- **Voice first.** Each sequence is read in a single edge-tts take, which sets the pace of the pictures. Pauses come from punctuation (about 1 s between sentences, 0.35 s on a comma) and from what the picture needs; a pause longer than 3.5 s is not applied, an alert is raised instead.
+- **One agent per sequence.** It films the application (web in Chrome, or a VR headset) or renders an SVG and GSAP animation frame by frame.
+- **Audit.** Each clip, then the assembled video, is checked for jumps, frozen shots, empty frames and silences before the author sees it.
+- **Editing table.** A comment marked "to do" sends only that sequence back to its agent. Versions V1, V2… keep their script and comments.
+- **Online review.** One address per demo. Reviewers type a name, no account needed; their comments come back into the local table.
+
+## Architecture
+
+![mod tournage architecture: you approve the script; the lead session gives one agent per sequence; the voice sets the pace, the agent films or animates, the audit approves the clip for the editing table; the table is published online on a VPS, reviewers comment there and the comments are brought back](docs/architecture.svg)
+
+<details><summary>French version</summary>
+
+![Architecture du mod tournage : vous validez le scénario ; la session chef confie une séquence par agent ; la voix donne le rythme, l'agent filme ou anime, l'audit valide le clip pour la table de montage ; la table est mise en ligne sur un VPS, les relecteurs y commentent et les commentaires sont rapatriés](docs/architecture.fr.svg)
+
+</details>
+
+## Status
+
+- **In use since October 2026.** Built while making a 16-sequence demo of SuMo, a supply-chain game on the web and in VR (7:16, private review page).
+- **Videos made with it.** A presentation of La Boucle, the author's method for handing one step of a process to a small model, in French and English; an excerpt plays on the [La Boucle page](https://ingevision.cloud/en/?p=boucle).
+- **Public review pages.** [La Boucle, 4-minute English version](https://montage.ingevision.cloud/la-boucle-en/) · [SuMo 2.0, VR redesign (4 clips)](https://montage.ingevision.cloud/sumo2-0/)
+- **Rendering speed.** On the author's 32-thread laptop, a 600-frame benchmark renders 951 frames per minute with 12 browsers in parallel, with no gain beyond 12.
+- **Stack.** Python 3, Node.js, Playwright, Chrome, edge-tts, ffmpeg, SVG and GSAP. The online table is a Python server with no dependencies, in a Docker container on a VPS.
+
+## Limits
+
+- The code is private: this repository cannot be installed or run.
+- It runs on the author's machine, driven by Claude Code; it is not packaged for other users.
+- The voice uses edge-tts, which calls an online speech service: no network, no narration.
+- Filming VR sequences needs a headset connected to the machine.
+
+## Repository contents
+
+- `README.md`, `README.fr.md`: this description, in English and French.
+- `docs/`: real captures of the tool and the architecture diagram.
+- `scripts/check_readme.py` and `tests/`: checks that both READMEs stay in step (same sections, same images, no broken relative link, no private data), run by [GitHub Actions](.github/workflows/checks.yml).
+
+## License
+
+No license is granted. The text and images are © Anthony Hunt; the code is not published.
+
+---
+
+**Anthony Hunt** · [ingevision.cloud](https://ingevision.cloud/en/?p=mod-tournage) · [LinkedIn](https://www.linkedin.com/in/anthony-hunt-3948a9196) · [GitHub](https://github.com/anthohunt)
