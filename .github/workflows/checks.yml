@@ -23,5 +23,16 @@ jobs:
         run: python -m pytest -q tests
       - name: README checks (offline)
         run: python scripts/check_readme.py
+
+  links:
+    # External sites can be down for reasons unrelated to this repository:
+    # check them weekly and on demand, not on every push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: README links (online)
         run: python scripts/check_readme.py --online
